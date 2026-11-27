@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/chat/index",
+    "pages/tickets/index",
+    "pages/about/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "服务档案",
+    "navigationBarBackgroundColor": "#0f172a",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0f172a",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#94a3b8",
+    "selectedColor": "#165dff",
+    "backgroundColor": "#0b1120",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/chat/index",
+        "text": "智能问答"
+      },
+      {
+        "pagePath": "pages/tickets/index",
+        "text": "工单调度"
+      },
+      {
+        "pagePath": "pages/about/index",
+        "text": "运行状态"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

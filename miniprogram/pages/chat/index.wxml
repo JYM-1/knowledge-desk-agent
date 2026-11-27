@@ -1,0 +1,203 @@
+<view class="chat-page">
+  <view class="session-bar">
+    <view class="session-info">
+      <view class="session-dot"></view>
+      <text class="session-title">{{sessionTitle || '新会话'}}</text>
+      <text class="provider">{{providerLabel}}</text>
+    </view>
+    <text class="link" bindtap="newSession">新会话</text>
+  </view>
+
+  <scroll-view class="chat-scroll" scroll-y scroll-into-view="{{scrollInto}}" scroll-with-animation>
+    <view wx:if="{{!messages.length}}" class="intro">
+      <view class="intro-rule"></view>
+      <text class="intro-kicker">制度查询 · 工单办理 · 人工确认</text>
+      <text class="intro-title">问制度，查依据，办工单。</text>
+      <text class="intro-text">回答只引用知识库原文，并标出章节出处。创建、审批工单属于写操作，会先请你确认，再进入人工审批队列。</text>
+      <view class="intro-cells">
+        <view class="intro-cell">
+          <text class="intro-index">壹</text>
+          <text class="intro-strong">带出处的回答</text>
+          <text class="intro-desc">每句结论标注 [n]，点开可核对原文片段与相关度。</text>
+        </view>
+        <view class="intro-cell">
+          <text class="intro-index">贰</text>
+          <text class="intro-strong">可暂停的流程</text>
+          <text class="intro-desc">意图识别、检索、校验、重试与工具调用都留有轨迹。</text>
+        </view>
+        <view class="intro-cell">
+          <text class="intro-index">叁</text>
+          <text class="intro-strong">人来把关</text>
+          <text class="intro-desc">工单创建和审批先由你确认，再交给审批人处理。</text>
+        </view>
+      </view>
+    </view>
+
+    <block wx:for="{{messages}}" wx:key="id" wx:for-index="msgIndex">
+      <view id="msg-{{msgIndex}}" class="msg {{item.role === 'user' ? 'msg-user' : 'msg-agent'}}">
+        <block wx:if="{{item.role === 'user'}}">
+          <view class="user-bubble">{{item.content}}</view>
+          <text class="msg-time">{{item.time}}</text>
+        </block>
+
+        <block wx:else>
+          <view class="agent-card">
+            <view class="agent-head">
+              <view class="agent-id">
+                <view class="agent-mark">A</view>
+                <view>
+                  <text class="agent-name">服务 Agent</text>
+                  <text class="intent">{{item.intentLabel}}</text>
+                </view>
+              </view>
+              <text class="msg-time">{{item.time}}</text>
+            </view>
+
+            <text class="answer" user-select>{{item.cleanContent}}</text>
+
+            <view wx:if="{{item.citations.length}}" class="cites">
+              <view
+                wx:for="{{item.citations}}"
+                wx:for-item="cite"
+                wx:key="index"
+                class="cite-chip"
+                data-msg-index="{{msgIndex}}"
+                data-cite-index="{{cite.index}}"
+                bindtap="openEvidence"
+              >
+                <text class="cite-num">[{{cite.index}}]</text>
+                <text class="cite-name">{{cite.doc_title}}</text>
+              </view>
+            </view>
+
+            <view wx:if="{{item.pending_action}}" class="pending {{item.pending_action.status !== 'pending' ? 'pending-done' : ''}}">
+              <view class="pending-stamp">{{item.pending_action.status === 'pending' ? '待人工确认' : '已处理'}}</view>
+              <text class="pending-title">{{item.pending_action.summary}}</text>
+              <view wx:if="{{item.pending_action.type === 'create_ticket'}}" class="pending-meta">
+                <text>类别：{{item.pending_action.payload.category}}</text>
+                <text>优先级：{{item.priorityLabel}}</text>
+                <text class="pending-desc">描述：{{item.pending_action.payload.description}}</text>
+              </view>
+              <view wx:if="{{item.pending_action.status === 'pending'}}" class="pending-actions">
+                <button class="btn btn-ghost" data-id="{{item.pending_action.id}}" data-decision="cancel" bindtap="confirmAction">取消</button>
+                <button class="btn btn-signal" data-id="{{item.pending_action.id}}" data-decision="confirm" bindtap="confirmAction">确认执行</button>
+              </view>
+            </view>
+
+            <view class="msg-foot">
+              <text class="trace-toggle" data-index="{{msgIndex}}" bindtap="toggleTrace">处理轨迹 {{item.trace.length}} 步 · {{item.showTrace ? '收起' : '展开'}}</text>
+              <view class="feedback">
+                <text class="fb {{item.feedback === 1 ? 'fb-on' : ''}}" data-index="{{msgIndex}}" data-rating="1" bindtap="feedback">有帮助</text>
+                <text class="fb {{item.feedback === -1 ? 'fb-on' : ''}}" data-index="{{msgIndex}}" data-rating="-1" bindtap="feedback">需改进</text>
+                <text class="fb" data-msg-index="{{msgIndex}}" bindtap="openEvidence">证据</text>
+              </view>
+            </view>
+
+            <view wx:if="{{item.showTrace}}" class="trace">
+              <view wx:for="{{item.trace}}" wx:for-item="step" wx:key="key" class="trace-step">
+                <view class="trace-dot {{step.status}}"></view>
+                <view class="trace-body">
+                  <text class="trace-title">{{step.title}}</text>
+                  <text class="trace-detail">{{step.detail}}</text>
+                  <text class="trace-meta">{{step.at}} · {{step.duration_ms}} ms</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <view wx:if="{{sending}}" class="typing">
+      <view class="typing-mark">A</view>
+      <text>正在检索知识库并校验依据</text>
+      <text class="typing-caret"></text>
+    </view>
+    <view id="chat-bottom" class="scroll-pad"></view>
+  </scroll-view>
+
+  <view class="composer">
+    <scroll-view class="quick-scroll" scroll-x enable-flex>
+      <view class="quick-row">
+        <text
+          wx:for="{{quickPrompts}}"
+          wx:key="*this"
+          class="quick-chip"
+          data-index="{{index}}"
+          bindtap="useQuick"
+        >{{item}}</text>
+      </view>
+    </scroll-view>
+    <view class="composer-box">
+      <input
+        value="{{input}}"
+        bindinput="onInput"
+        bindconfirm="send"
+        confirm-type="send"
+        maxlength="2000"
+        placeholder="描述你的问题，例如：年假怎么计算？"
+        placeholder-class="input-placeholder"
+      />
+      <button class="send-btn" loading="{{sending}}" bindtap="send">发送</button>
+    </view>
+    <text class="composer-note">创建工单、提交审批等写操作，需要人工确认后才会执行。</text>
+  </view>
+
+  <view wx:if="{{showEvidence}}" class="sheet-mask" bindtap="closeEvidence">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="eyebrow">来源与过程</text>
+          <text class="sheet-title">证据夹</text>
+        </view>
+        <text class="sheet-close" bindtap="closeEvidence">×</text>
+      </view>
+      <scroll-view scroll-y class="sheet-body">
+        <text class="sheet-label">引用依据 · {{evidence.citations.length}}</text>
+        <view wx:if="{{!evidence.citations.length}}" class="empty">这条回答没有引用知识库原文。</view>
+        <view
+          wx:for="{{evidence.citations}}"
+          wx:key="index"
+          class="evidence-item {{item.index === activeCite ? 'is-active' : ''}}"
+        >
+          <view class="evidence-head">
+            <text class="cite-num">[{{item.index}}]</text>
+            <text class="evidence-title">{{item.doc_title}}</text>
+          </view>
+          <text class="evidence-meta">{{item.section}} · 相关度 {{item.score}}</text>
+          <text class="evidence-snippet">{{item.snippet}}</text>
+          <text class="evidence-content">{{item.content}}</text>
+        </view>
+
+        <text class="sheet-label">工作流 · {{evidence.flowSteps.length}} 步</text>
+        <scroll-view wx:if="{{evidence.flowSteps.length}}" scroll-x class="flow-scroll">
+          <view class="flow-strip">
+            <view
+              wx:for="{{evidence.flowSteps}}"
+              wx:key="key"
+              class="flow-node status-{{item.status}}"
+            >
+              <view class="flow-dot"></view>
+              <text class="flow-name">{{item.shortTitle}}</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:else class="empty">还没有可展示的工作流轨迹。</view>
+
+        <text class="sheet-label">处理轨迹 · {{evidence.trace.length}}</text>
+        <view wx:if="{{!evidence.trace.length}}" class="empty">没有记录到处理轨迹。</view>
+        <view wx:for="{{evidence.trace}}" wx:key="key" class="trace-step">
+          <view class="trace-dot {{item.status}}"></view>
+          <view class="trace-body">
+            <text class="trace-title">{{item.title}}</text>
+            <text class="trace-detail">{{item.detail}}</text>
+            <text class="trace-meta">{{item.at}} · {{item.duration_ms}} ms</text>
+          </view>
+        </view>
+        <view class="sheet-foot">
+          引用来自检索片段，相关度为向量相似度与关键词重排后的综合分数。写操作会在人工确认后才执行。
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

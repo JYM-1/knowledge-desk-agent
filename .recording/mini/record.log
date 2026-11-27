@@ -1,0 +1,19 @@
+NODE EXIT 0
+STDOUT
+STEP new-session
+STEP knowledge-query
+STEP evidence-sheet
+EVIDENCE ITEMS 4
+STEP low-confidence
+STEP feedback
+STEP create-ticket
+STEP tickets
+STEP ticket-processing
+STEP ticket-resolved
+STEP new-ticket-form
+STEP filters
+STEP about
+MINI DEMO DONE
+
+STDERR
+

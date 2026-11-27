@@ -1,0 +1,9 @@
+{
+  "desc": "企业知识库智能问答与工单处理 Agent 演示",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

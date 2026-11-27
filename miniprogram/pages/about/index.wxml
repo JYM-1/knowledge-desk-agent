@@ -1,0 +1,71 @@
+<view class="about-page">
+  <view class="about-head">
+    <text class="eyebrow">运行状态</text>
+    <text class="about-title">服务档案</text>
+    <text class="about-sub">企业知识库智能问答与工单处理 Agent</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="status-card">
+    <text class="status-loading">正在检查后端连接…</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="status-card status-error">
+    <text class="status-title">无法连接后端</text>
+    <text class="status-text">{{error}}</text>
+    <text class="status-text">当前地址：{{baseUrl}}</text>
+    <button class="btn btn-ghost retry" bindtap="checkHealth">重新检查</button>
+  </view>
+
+  <block wx:else>
+    <view class="status-card">
+      <view class="status-row">
+        <text class="status-label">服务状态</text>
+        <text class="status-value ok">运行中</text>
+      </view>
+      <view class="status-row">
+        <text class="status-label">推理后端</text>
+        <text class="status-value">{{health.llm.mode === 'remote' ? health.llm.provider + ' · ' + health.llm.model : '离线演示 Mock'}}</text>
+      </view>
+      <view class="status-row">
+        <text class="status-label">知识文档</text>
+        <text class="status-value">{{health.knowledge.documents}} 篇 · {{health.knowledge.chunks}} 个分块</text>
+      </view>
+      <view class="status-row">
+        <text class="status-label">向量后端</text>
+        <text class="status-value">{{health.knowledge.vector_backend}} · {{health.knowledge.embedder}}</text>
+      </view>
+      <view class="status-row">
+        <text class="status-label">审批模式</text>
+        <text class="status-value">{{health.approval_mode === 'demo-open' ? '演示模式（开放审批）' : '需审批人角色'}}</text>
+      </view>
+    </view>
+
+    <view class="card section">
+      <text class="section-title">可用工具</text>
+      <view class="tool-list">
+        <text wx:for="{{health.tools}}" wx:key="*this" class="tool-chip">{{item}}</text>
+      </view>
+      <text class="section-note">工具以 Function Calling 规范封装，创建与审批属于写操作，必须经人工确认。</text>
+    </view>
+  </block>
+
+  <view class="card section">
+    <text class="section-title">接口地址</text>
+    <view class="url-box" bindtap="copyBaseUrl">
+      <text class="url-text">{{baseUrl}}</text>
+      <text class="copy">复制</text>
+    </view>
+    <text class="section-note">开发者工具使用 127.0.0.1；真机预览请把 utils/config.js 改成电脑局域网 IP，并在详情设置中勾选“不校验合法域名”。</text>
+  </view>
+
+  <view class="card section">
+    <text class="section-title">演示路径</text>
+    <view class="step"><text class="step-num">1</text><text>在智能问答里问“年假有多少天？”，展开引用核对原文。</text></view>
+    <view class="step"><text class="step-num">2</text><text>描述一个故障，例如“打印机坏了”，确认后创建工单。</text></view>
+    <view class="step"><text class="step-num">3</text><text>到工单调度审批该工单，观察状态流转。</text></view>
+  </view>
+
+  <view class="about-foot">
+    <text>Demo · 未做线上生产环境适配</text>
+  </view>
+</view>

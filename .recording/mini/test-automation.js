@@ -1,0 +1,22 @@
+const automator = require("C:/Users/jym1/AppData/Local/Temp/kb-mini-automation/node_modules/miniprogram-automator");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const mp = await automator.connect({ wsEndpoint: "ws://127.0.0.1:9420" });
+  let page = await mp.currentPage();
+  console.log("PAGE", page.path);
+  const input = await page.$("input");
+  console.log("INPUT", !!input);
+  await input.input("年假有多少天？怎么计算？");
+  await sleep(400);
+  const send = await page.$(".send-btn");
+  console.log("SEND", !!send);
+  await send.tap();
+  await sleep(3500);
+  page = await mp.currentPage();
+  const data = await page.data();
+  console.log("MESSAGES", Array.isArray(data.messages) ? data.messages.length : -1);
+  const last = data.messages && data.messages[data.messages.length - 1];
+  console.log("LAST_ROLE", last && last.role, "LAST_LEN", last && String(last.cleanContent || last.content || "").length);
+  await mp.screenshot({ path: "D:/.XM/xm2/.recording/mini/test-after-send.png" });
+  process.exit(0);
+})().catch((e) => { console.error("ERR", e && e.stack ? e.stack : e); process.exit(1); });

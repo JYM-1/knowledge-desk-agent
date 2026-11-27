@@ -1,0 +1,150 @@
+<view class="ticket-page">
+  <view class="page-head">
+    <view>
+      <text class="eyebrow">服务调度</text>
+      <text class="page-title">工单调度</text>
+      <text class="page-sub">人工确认每一条写操作，按状态推进处理。</text>
+    </view>
+    <text class="add-btn" bindtap="openForm">＋ 新建</text>
+  </view>
+
+  <view class="summary">
+    <view class="summary-item">
+      <text class="summary-value">{{stats.pending_approval || 0}}</text>
+      <text class="summary-label">待审批</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-value">{{stats.total || 0}}</text>
+      <text class="summary-label">工单总量</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-value">{{stats.resolved || 0}}</text>
+      <text class="summary-label">已解决</text>
+    </view>
+  </view>
+
+  <scroll-view class="filter-scroll" scroll-x>
+    <view class="filter-row">
+      <text class="filter-chip {{filter === 'all' ? 'is-active' : ''}}" data-filter="all" bindtap="setFilter">全部</text>
+      <text class="filter-chip {{filter === 'pending' ? 'is-active' : ''}}" data-filter="pending" bindtap="setFilter">待审批</text>
+      <text class="filter-chip {{filter === 'mine' ? 'is-active' : ''}}" data-filter="mine" bindtap="setFilter">我的工单</text>
+    </view>
+  </scroll-view>
+
+  <view class="ticket-list">
+    <view wx:if="{{!filtered.length}}" class="empty">当前筛选下没有工单。</view>
+    <view
+      wx:for="{{filtered}}"
+      wx:key="code"
+      class="ticket-card tone-{{item.tone}}"
+      data-code="{{item.code}}"
+      bindtap="openDetail"
+    >
+      <view class="ticket-top">
+        <text class="ticket-code">{{item.code}}</text>
+        <text class="stamp">{{item.statusLabel}}</text>
+      </view>
+      <text class="ticket-title">{{item.title}}</text>
+      <view class="ticket-meta">
+        <text class="tag">{{item.category}}</text>
+        <text class="tag">{{item.priorityLabel}}优先级</text>
+        <text class="tag">{{item.requester}}</text>
+      </view>
+      <view class="ticket-foot">
+        <text>{{item.time}}</text>
+        <text>查看详情 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showDetail}}" class="sheet-mask" bindtap="closeDetail">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="eyebrow">{{detail.code}} · {{detail.category}}</text>
+          <text class="sheet-title">{{detail.title}}</text>
+        </view>
+        <text class="sheet-close" bindtap="closeDetail">×</text>
+      </view>
+      <scroll-view scroll-y class="sheet-body">
+        <view class="meta-grid">
+          <view><text class="meta-label">状态</text><text class="meta-value">{{detail.statusLabel}}</text></view>
+          <view><text class="meta-label">优先级</text><text class="meta-value">{{detail.priorityLabel}}</text></view>
+          <view><text class="meta-label">提交人</text><text class="meta-value">{{detail.requester}}</text></view>
+          <view><text class="meta-label">审批人</text><text class="meta-value">{{detail.approver || '—'}}</text></view>
+          <view><text class="meta-label">创建时间</text><text class="meta-value">{{detail.time}}</text></view>
+          <view><text class="meta-label">更新时间</text><text class="meta-value">{{detail.updatedTime}}</text></view>
+        </view>
+
+        <text class="detail-desc">{{detail.description}}</text>
+
+        <view wx:if="{{detail.status === 'pending_approval'}}" class="comment-box">
+          <text class="meta-label">审批意见（可选）</text>
+          <input value="{{comment}}" bindinput="onComment" maxlength="500" placeholder="例如：审批通过，请按 SLA 处理" />
+        </view>
+
+        <text class="sheet-label">处理记录</text>
+        <view wx:if="{{!detail.events.length}}" class="empty">暂无处理记录。</view>
+        <view wx:for="{{detail.events}}" wx:key="key" class="event-item">
+          <view class="event-dot"></view>
+          <view class="event-body">
+            <text class="event-title">{{item.label}}</text>
+            <text class="event-meta">{{item.time}} · {{item.actor}}</text>
+            <text wx:if="{{item.comment}}" class="event-comment">{{item.comment}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="sheet-actions">
+        <button class="btn btn-ghost" bindtap="closeDetail">关闭</button>
+        <block wx:if="{{detail.status === 'pending_approval'}}">
+          <button class="btn btn-ghost" data-action="reject" bindtap="ticketAction">驳回</button>
+          <button class="btn btn-signal" data-action="approve" bindtap="ticketAction">审批通过</button>
+        </block>
+        <block wx:elif="{{detail.status === 'approved'}}">
+          <button class="btn btn-primary" data-action="processing" bindtap="ticketAction">标记处理中</button>
+        </block>
+        <block wx:elif="{{detail.status === 'processing'}}">
+          <button class="btn btn-primary" data-action="resolved" bindtap="ticketAction">标记已解决</button>
+        </block>
+        <block wx:elif="{{detail.status === 'resolved'}}">
+          <button class="btn btn-primary" data-action="closed" bindtap="ticketAction">关闭工单</button>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showForm}}" class="sheet-mask" bindtap="closeForm">
+    <view class="sheet form-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="eyebrow">人工提报</text>
+          <text class="sheet-title">新建工单</text>
+        </view>
+        <text class="sheet-close" bindtap="closeForm">×</text>
+      </view>
+      <view class="form-body">
+        <text class="meta-label">标题</text>
+        <input value="{{form.title}}" data-field="title" bindinput="onFormInput" maxlength="80" placeholder="一句话说明问题" />
+        <text class="meta-label">描述</text>
+        <textarea value="{{form.description}}" data-field="description" bindinput="onFormInput" maxlength="2000" auto-height placeholder="补充影响范围、发生时间和已尝试的处理方式" />
+        <view class="form-row">
+          <view class="form-col">
+            <text class="meta-label">类别</text>
+            <picker range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+              <view class="picker">{{form.category}} <text class="picker-arrow">▾</text></view>
+            </picker>
+          </view>
+          <view class="form-col">
+            <text class="meta-label">优先级</text>
+            <picker range="{{priorities}}" range-key="label" value="{{priorityIndex}}" bindchange="onPriorityChange">
+              <view class="picker">{{priorityLabel}} <text class="picker-arrow">▾</text></view>
+            </picker>
+          </view>
+        </view>
+        <button class="btn btn-primary form-submit" loading="{{submitting}}" bindtap="submitTicket">提交工单</button>
+        <text class="form-note">提交后进入待审批状态，由审批人处理。</text>
+      </view>
+    </view>
+  </view>
+</view>

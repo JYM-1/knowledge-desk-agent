@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kb-agent",
+      "runtimeExecutable": "D:\\.XM\\xm2\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["run.py"],
+      "port": 8000
+    },
+    {
+      "name": "kb-agent-8001",
+      "runtimeExecutable": "D:\\.XM\\xm2\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["run.py"],
+      "port": 8001,
+      "env": {
+        "KB_PORT": "8001"
+      }
+    },
+    {
+      "name": "kb-agent-8123",
+      "runtimeExecutable": "D:\\.XM\\xm2\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["run.py"],
+      "port": 8123,
+      "env": {
+        "KB_PORT": "8123"
+      }
+    }
+  ]
+}

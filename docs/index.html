@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>服务档案 · 企业知识库智能问答与工单处理 Agent · 演示</title>
+  <meta name="description" content="企业知识库智能问答与工单处理 Agent 演示：真实模型调用、RAG 引用溯源、LangGraph 工作流、人工确认、工单审批与 Web / 微信小程序双端界面。">
+  <meta property="og:title" content="服务档案 · 企业知识库智能问答与工单处理 Agent">
+  <meta property="og:description" content="问制度，查依据，办工单：可追溯的 RAG × Agent 演示。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="videos/web-demo-poster.jpg">
+  <style>
+    :root {
+      --paper: #f2f5f9;
+      --panel: #fbfdff;
+      --ink: #0f1e33;
+      --ink-soft: #4b5d73;
+      --ink-faint: #71829a;
+      --line: #cfdae7;
+      --line-strong: #9fb0c4;
+      --blue: #165dff;
+      --blue-deep: #0e42d2;
+      --blue-bg: #e8f1ff;
+      --amber: #b96f00;
+      --amber-bg: #fff5df;
+      --success: #008c3a;
+      --danger: #c73737;
+      --dark: #0f172a;
+      --dark-2: #172033;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --display: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", SimSun, serif;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --focus: #165dff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(rgba(15, 30, 51, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 30, 51, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    ::selection { background: #c9d7ff; }
+
+    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    img { display: block; max-width: 100%; }
+    a { color: var(--blue); }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 8px;
+      z-index: 100;
+      padding: 10px 14px;
+      color: #fff;
+      background: var(--ink);
+      text-decoration: none;
+    }
+
+    .skip-link:focus { top: 8px; }
+
+    .masthead {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 24px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      font-family: var(--display);
+      font-size: 23px;
+      font-weight: 700;
+      clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    }
+
+    .brand-copy { display: flex; flex-direction: column; gap: 2px; }
+
+    .brand-copy strong {
+      font-family: var(--display);
+      font-size: 27px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-copy small {
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .masthead nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-link {
+      padding: 7px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover { border-color: var(--line-strong); background: var(--panel); }
+
+    .nav-link--solid {
+      color: #fff;
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+
+    .nav-link--solid:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+
+    .ribbon {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding: 9px 24px;
+      color: #dbe4ef;
+      background: var(--ink);
+      font-size: 12.5px;
+    }
+
+    .ribbon-item { display: inline-flex; align-items: center; gap: 7px; }
+    .ribbon-item strong { color: #fff; font-family: var(--mono); font-size: 12px; }
+
+    .signal {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4fd18f;
+      box-shadow: 0 0 0 3px rgba(79, 209, 143, 0.16);
+    }
+
+    .ribbon-meta {
+      margin-left: auto;
+      color: #9fb0c6;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px 32px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
+      gap: 38px;
+      align-items: center;
+      padding: 48px 0 40px;
+    }
+
+    .kicker {
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .hero h1 {
+      margin-top: 14px;
+      font-family: var(--display);
+      font-size: clamp(42px, 4.8vw, 68px);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: 0.01em;
+    }
+
+    .lede {
+      max-width: 52ch;
+      margin-top: 20px;
+      color: var(--ink-soft);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metrics li {
+      min-width: 104px;
+      padding: 13px 18px 0 0;
+      margin-right: 18px;
+      border-right: 1px solid var(--line);
+    }
+
+    .metrics li:last-child { border-right: 0; margin-right: 0; }
+    .metrics strong { display: block; color: var(--blue); font-family: var(--mono); font-size: 26px; line-height: 1.1; }
+    .metrics span { display: block; margin-top: 2px; color: var(--ink-faint); font-size: 11px; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 27px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 17px;
+      color: #fff;
+      background: var(--blue);
+      border: 1px solid var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .button:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+
+    .quiet-link {
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+    }
+
+    .quiet-link:hover { color: var(--blue); border-color: var(--blue); }
+
+    .hero-visual {
+      position: relative;
+      min-height: 390px;
+      padding: 0 0 26px 0;
+    }
+
+    .laptop {
+      width: 91%;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      box-shadow: 0 24px 55px rgba(15, 30, 51, 0.14);
+    }
+
+    .laptop-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      color: var(--ink-faint);
+      background: #e9eff6;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .laptop-bar i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .laptop-bar span { margin-left: 8px; }
+
+    .laptop img { width: 100%; aspect-ratio: 1440 / 900; object-fit: cover; }
+
+    .phone {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 29%;
+      min-width: 132px;
+      max-width: 186px;
+      padding: 7px;
+      border: 1px solid #2c3f58;
+      border-radius: 18px;
+      background: var(--dark);
+      box-shadow: 0 20px 42px rgba(15, 30, 51, 0.28);
+    }
+
+    .phone img {
+      width: 100%;
+      aspect-ratio: 550 / 1200;
+      object-fit: cover;
+      border-radius: 11px;
+    }
+
+    .phone-caption {
+      position: absolute;
+      left: -8px;
+      bottom: 18px;
+      transform: rotate(-90deg);
+      transform-origin: left bottom;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .section { padding: 46px 0 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .section-head h2, .flow-copy h2, .cta h2 {
+      margin-top: 5px;
+      font-family: var(--display);
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .section-head p:not(.kicker) { max-width: 50ch; color: var(--ink-soft); font-size: 13px; }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      padding: 10px 18px;
+      color: var(--ink-faint);
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      font: 600 13px var(--sans);
+      cursor: pointer;
+    }
+
+    .tab:hover { color: var(--ink); }
+    .tab.is-active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .demo-panel { display: none; padding-top: 18px; }
+    .demo-panel.is-active { display: block; }
+
+    .model-feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr);
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    .model-copy { padding: 20px; background: var(--panel); border: 1px solid var(--line); }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 8px;
+      color: #00873a;
+      background: rgba(0, 180, 42, 0.08);
+      border: 1px solid rgba(0, 180, 42, 0.35);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+    }
+
+    .badge-live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(0, 180, 42, 0.15);
+    }
+
+    .model-copy h3 {
+      margin-top: 12px;
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .model-copy p { margin-top: 10px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.75; }
+
+    .model-points { margin-top: 14px; list-style: none; border-top: 1px solid var(--line); }
+    .model-points li {
+      position: relative;
+      padding: 8px 0 8px 18px;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      line-height: 1.6;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .model-points li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--success);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .model-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .video-shell {
+      border: 1px solid var(--line-strong);
+      background: var(--dark);
+      box-shadow: 0 14px 35px rgba(15, 30, 51, 0.12);
+    }
+
+    .video-shell video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1440 / 900;
+      background: #050b14;
+    }
+
+    .video-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 11px;
+      color: var(--ink-faint);
+      background: #eaf0f7;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9.5px;
+    }
+
+    .video-meta a { color: var(--blue); text-decoration: none; }
+    .video-meta a:hover { text-decoration: underline; }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .chapter {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 9px 10px;
+      text-align: left;
+      color: var(--ink-soft);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .chapter:hover { border-color: var(--blue); }
+    .chapter.is-active { border-color: var(--blue); background: var(--blue-bg); }
+
+    .chapter span {
+      flex: none;
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: 9.5px;
+    }
+
+    .chapter strong { font-size: 11.5px; font-weight: 600; }
+    .chapter.is-active strong { color: var(--blue-deep); }
+
+    .mini-grid { grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr); }
+
+    .phone-player {
+      position: relative;
+      width: min(310px, 100%);
+      margin: 0 auto;
+      padding: 8px;
+      border: 1px solid #2c3f58;
+      border-radius: 20px;
+      background: var(--dark);
+      box-shadow: 0 18px 38px rgba(15, 30, 51, 0.2);
+    }
+
+    .phone-player video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 712 / 1520;
+      border-radius: 12px;
+      background: #050b14;
+    }
+
+    .mini-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 4px 1px;
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .mini-meta a { color: #69b1ff; text-decoration: none; }
+    .mini-meta a:hover { text-decoration: underline; }
+
+    .mini-chapters {
+      margin-top: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mini-info h3 {
+      margin-top: 4px;
+      font-family: var(--display);
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .check-list { margin-top: 17px; border-top: 1px solid var(--line); }
+
+    .check-list li {
+      position: relative;
+      padding: 9px 0 9px 20px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+    }
+
+    .check-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      color: var(--success);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .note { margin-top: 12px; color: var(--ink-faint); font-size: 10.5px; }
+    .note code { font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .analysis-card { background: var(--panel); border: 1px solid var(--line); }
+    .analysis-card--wide { grid-column: 1 / -1; }
+
+    .analysis-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #eef3fa;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .analysis-head h3 { font-size: 14px; }
+    .analysis-head span { color: var(--blue); font-family: var(--mono); font-size: 9.5px; white-space: nowrap; }
+
+    .analysis-list { list-style: none; }
+
+    .analysis-list li {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 10px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .analysis-list li:first-child { border-top: 0; }
+    .analysis-list .time { color: var(--blue); font-family: var(--mono); font-size: 9.5px; padding-top: 2px; }
+    .analysis-list strong { display: block; font-size: 12px; }
+    .analysis-list p { margin-top: 3px; color: var(--ink-soft); font-size: 11px; line-height: 1.65; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: 20px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .feature {
+      min-height: 150px;
+      padding: 18px 18px 16px;
+      background: var(--panel);
+      border-top: 3px solid transparent;
+    }
+
+    .feature:hover { border-top-color: var(--blue); }
+    .feature h3 { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+    .feature p { margin-top: 7px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.7; }
+
+    .feature .tag {
+      display: inline-block;
+      margin-bottom: 11px;
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .flow-band {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr);
+      gap: 30px;
+      margin-top: 46px;
+      padding: 28px;
+      color: #dbe4ef;
+      background: var(--dark);
+      border: 1px solid #26344a;
+    }
+
+    .flow-copy h2 { color: #f8fafc; }
+    .flow-copy p:not(.kicker) { margin-top: 12px; color: #94a3b8; font-size: 12.5px; line-height: 1.75; }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: #2b3a50;
+      border: 1px solid #2b3a50;
+    }
+
+    .flow-steps li { position: relative; min-height: 138px; padding: 13px 12px; background: var(--dark-2); }
+    .flow-steps span { color: var(--blue-muted, #69b1ff); font-family: var(--mono); font-size: 10px; }
+
+    .flow-steps strong { display: block; margin-top: 10px; color: #e2e8f0; font-size: 12px; }
+    .flow-steps p { margin-top: 5px; color: #94a3b8; font-size: 10.5px; line-height: 1.65; }
+
+    .flow-steps li::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      right: -5px;
+      width: 8px;
+      height: 8px;
+      border-top: 1px solid #69b1ff;
+      border-right: 1px solid #69b1ff;
+      transform: rotate(45deg);
+      z-index: 2;
+    }
+
+    .flow-steps li:last-child::after { display: none; }
+
+    .flow-steps li.ok span { color: #00b42a; }
+    .flow-steps li.wait span { color: #ff7d00; }
+    .flow-steps li.fail span { color: #f53f3f; }
+
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .image-link { display: block; cursor: zoom-in; }
+
+    .screen-link { position: relative; display: block; cursor: zoom-in; }
+
+    .screen-link::after {
+      content: "查看原图 ↗";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 8px;
+      color: #fff;
+      background: rgba(11, 17, 32, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: var(--mono);
+      font-size: 9px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .screen-link:hover::after, .screen-link:focus-visible::after { opacity: 1; }
+
+    .screen-card { border: 1px solid var(--line); background: var(--panel); }
+    .screen-card img { width: 100%; aspect-ratio: 1440 / 900; object-fit: cover; }
+    .screen-card figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      color: var(--ink-faint);
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .screen-card figcaption strong { color: var(--ink-soft); font-family: var(--sans); font-size: 10.5px; font-weight: 600; }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 46px;
+      padding: 27px 28px;
+      color: #e2e8f0;
+      background: var(--blue-deep);
+    }
+
+    .cta h2 { color: #fff; }
+    .cta p:not(.kicker) { margin-top: 7px; color: #cfe0ff; font-size: 12.5px; }
+
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 9px; flex: none; }
+    .cta .button { color: var(--blue-deep); background: #fff; border-color: #fff; }
+    .cta .button:hover { background: #e8f1ff; border-color: #e8f1ff; }
+    .cta .quiet-link { color: #dbeafe; border-color: #93b4ff; }
+    .cta .quiet-link:hover { color: #fff; border-color: #fff; }
+
+    footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px 28px;
+      color: var(--ink-faint);
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9.5px;
+    }
+
+    footer a { color: var(--ink-soft); }
+
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-visual { max-width: 760px; min-height: 0; padding-bottom: 18px; }
+      .laptop { width: 92%; }
+      .demo-grid, .mini-grid, .model-feature { grid-template-columns: 1fr; }
+      .chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flow-band { grid-template-columns: 1fr; }
+      .flow-steps { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; }
+    }
+
+    @media (max-width: 780px) {
+      .masthead { align-items: flex-start; flex-direction: column; }
+      .masthead nav { justify-content: flex-start; }
+      .ribbon-meta { margin-left: 0; width: 100%; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 7px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .analysis-grid { grid-template-columns: 1fr; }
+      .chapter-grid { grid-template-columns: 1fr 1fr; }
+      .screen-grid { grid-template-columns: 1fr; }
+      .flow-steps { display: flex; overflow-x: auto; }
+      .flow-steps li { flex: 0 0 160px; }
+      .flow-steps li::after { display: none; }
+      .cta { align-items: flex-start; flex-direction: column; }
+      footer { flex-direction: column; }
+    }
+
+    @media (max-width: 520px) {
+      main, .masthead, footer { padding-left: 16px; padding-right: 16px; }
+      .ribbon { padding-left: 16px; padding-right: 16px; }
+      .brand-copy strong { font-size: 23px; }
+      .brand-mark { width: 40px; height: 40px; font-size: 20px; }
+      .hero { padding-top: 34px; }
+      .hero h1 { font-size: 43px; }
+      .metrics li { min-width: 86px; margin-right: 12px; }
+      .metrics strong { font-size: 22px; }
+      .phone { width: 32%; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .chapter-grid { grid-template-columns: 1fr; }
+      .flow-band { padding: 20px; }
+      .cta { padding: 22px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="服务档案演示首页">
+      <span class="brand-mark" aria-hidden="true">服</span>
+      <span class="brand-copy">
+        <strong>服务档案</strong>
+        <small>KNOWLEDGE DESK · RAG × AGENT</small>
+      </span>
+    </a>
+    <nav aria-label="页面导航">
+      <a class="nav-link" href="#model-demo">模型调用</a>
+      <a class="nav-link" href="#demos">演示视频</a>
+      <a class="nav-link" href="#analysis">视频解析</a>
+      <a class="nav-link" href="#features">能力</a>
+      <a class="nav-link" href="#flow">工作流</a>
+      <a class="nav-link" href="#screens">界面</a>
+      <a class="nav-link nav-link--solid" href="https://github.com/JYM-1/xm2/blob/main/README.md">项目说明</a>
+    </nav>
+  </header>
+
+  <div class="ribbon">
+    <span class="ribbon-item"><span class="signal" aria-hidden="true"></span>本地可运行</span>
+    <span class="ribbon-item">Web + 微信小程序</span>
+    <span class="ribbon-item">7 项自动化测试</span>
+    <span class="ribbon-item">10 篇制度 · <strong>62</strong> 个分块</span>
+    <span class="ribbon-item">5 个业务工具</span>
+    <span class="ribbon-meta">FastAPI / LangGraph / Chroma / SQLite</span>
+  </div>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="kicker">KNOWLEDGE DESK / 功能演示</p>
+        <h1 id="heroTitle">问制度，查依据，<br>办工单。</h1>
+        <p class="lede">
+          制度问答必须带知识库原文引用；创建、审批工单先暂停等待人工确认。
+          同一个 Agent 同时驱动 Web 控制台与微信小程序，全过程可在证据夹、工作流节点与终端轨迹中回看。
+        </p>
+        <ul class="metrics" aria-label="项目数据">
+          <li><strong>10</strong><span>制度文档</span></li>
+          <li><strong>5</strong><span>业务工具</span></li>
+          <li><strong>7</strong><span>自动化测试</span></li>
+          <li><strong>2</strong><span>端演示</span></li>
+        </ul>
+        <div class="hero-actions">
+          <a class="button" href="#model-demo">观看模型调用</a>
+          <a class="quiet-link" href="#demos">Web / 小程序演示</a>
+          <a class="quiet-link" href="#features">查看能力与工作流</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Web 端与微信小程序界面预览">
+        <div class="laptop">
+          <div class="laptop-bar" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8000 · 服务档案</span></div>
+          <a class="image-link" href="screenshots/01-chat-overview.jpg" target="_blank" rel="noopener" title="查看 Web 端原图">
+            <img src="screenshots/01-chat-overview.jpg" alt="Web 端智能问答界面，回答带引用与证据夹">
+          </a>
+        </div>
+        <div class="phone">
+          <a class="image-link" href="screenshots/miniprogram-chat.jpg" target="_blank" rel="noopener" title="查看小程序原图">
+            <img src="screenshots/miniprogram-chat.jpg" alt="微信小程序智能问答首页">
+          </a>
+        </div>
+        <span class="phone-caption">WECHAT MINI PROGRAM</span>
+      </div>
+    </section>
+
+    <section class="section" id="model-demo" aria-labelledby="modelTitle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">REMOTE MODEL / ANTHROPIC COMPATIBLE</p>
+          <h2 id="modelTitle">真实模型调用</h2>
+        </div>
+        <p>不是离线规则回答：检索资料作为上下文，claude-sonnet-5 生成结论，再经过引用与依据校验。</p>
+      </div>
+      <div class="model-feature">
+        <div>
+          <div class="video-shell">
+            <video id="modelVideo" controls playsinline preload="metadata" poster="videos/model-demo-poster.jpg" aria-label="真实模型调用演示视频">
+              <source src="videos/model-demo.mp4" type="video/mp4">
+              浏览器不支持视频播放，请<a href="videos/model-demo.mp4">下载 MP4</a>。
+            </video>
+            <div class="video-meta">
+              <span>模型调用演示 · 52 秒 · claude-sonnet-5 · 画面内字幕</span>
+              <a href="videos/model-demo.mp4" download>下载 MP4</a>
+            </div>
+          </div>
+          <div class="chapter-grid" id="modelChapters" aria-label="模型演示章节" style="margin-top: 10px;">
+            <button class="chapter is-active" type="button" data-time="0"><span>00:00</span><strong>远程模型连接</strong></button>
+            <button class="chapter" type="button" data-time="7"><span>00:07</span><strong>发送制度问题</strong></button>
+            <button class="chapter" type="button" data-time="20"><span>00:20</span><strong>模型生成回答</strong></button>
+            <button class="chapter" type="button" data-time="24"><span>00:24</span><strong>证据与轨迹</strong></button>
+            <button class="chapter" type="button" data-time="31"><span>00:31</span><strong>多轮追问</strong></button>
+            <button class="chapter" type="button" data-time="47"><span>00:47</span><strong>边界与收尾</strong></button>
+          </div>
+        </div>
+        <div class="model-copy">
+          <span class="badge-live">REMOTE MODEL CONNECTED</span>
+          <h3>回答由 claude-sonnet-5 生成，引用仍然可核验</h3>
+          <p>意图识别与检索保持离线可复现；生成阶段调用 Anthropic 兼容网关，模型基于检索片段组织结论。</p>
+          <ul class="model-points">
+            <li>远程模型状态在左下角可见，处理轨迹记录调用耗时</li>
+            <li>模型回答仍需通过引用与依据校验，不足时回退抽取式回答</li>
+            <li>多轮追问保留上下文；依据不足时明确说明并建议转人工</li>
+          </ul>
+          <p class="note">模型：anthropic · claude-sonnet-5 · Anthropic 兼容协议</p>
+          <div class="model-actions">
+            <a class="button" href="videos/model-demo.mp4" download>下载模型演示</a>
+            <a class="quiet-link" href="https://github.com/JYM-1/xm2/blob/main/README.md">接入说明</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demos" aria-labelledby="demosTitle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TWO SURFACES / 同一套 Agent</p>
+          <h2 id="demosTitle">Web 与小程序，两端都能演示</h2>
+        </div>
+        <p>Web 端覆盖知识管理、工单调度与看板；小程序端覆盖移动问答、引用证据、人工确认与审批。两端视频均来自实际运行录屏，可直接播放或按章节跳转。</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="选择演示端">
+        <button class="tab is-active" id="tab-web" type="button" role="tab" aria-selected="true" aria-controls="panel-web" data-tab="web">Web 端</button>
+        <button class="tab" id="tab-mini" type="button" role="tab" aria-selected="false" aria-controls="panel-mini" data-tab="mini">微信小程序</button>
+      </div>
+
+      <div class="demo-panel is-active" id="panel-web" role="tabpanel" aria-labelledby="tab-web">
+        <div class="demo-grid">
+          <div>
+            <div class="video-shell">
+              <video id="webVideo" controls playsinline preload="metadata" poster="videos/web-demo-poster.jpg" aria-label="Web 端完整演示视频">
+                <source src="videos/web-demo.mp4" type="video/mp4">
+                浏览器不支持视频播放，请<a href="videos/web-demo.mp4">下载 MP4</a>。
+              </video>
+              <div class="video-meta">
+                <span>Web 端完整演示 · 约 1 分 13 秒 · 画面内字幕</span>
+                <a href="videos/web-demo.mp4" download>下载 MP4</a>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-grid" id="webChapters" aria-label="Web 视频章节">
+            <button class="chapter is-active" type="button" data-time="0"><span>00:00</span><strong>主题与首页</strong></button>
+            <button class="chapter" type="button" data-time="6"><span>00:06</span><strong>制度问答与引用</strong></button>
+            <button class="chapter" type="button" data-time="18"><span>00:18</span><strong>低置信度拒答</strong></button>
+            <button class="chapter" type="button" data-time="24"><span>00:24</span><strong>创建工单确认</strong></button>
+            <button class="chapter" type="button" data-time="32"><span>00:32</span><strong>审批与状态</strong></button>
+            <button class="chapter" type="button" data-time="40"><span>00:40</span><strong>新建 / 驳回 / 筛选</strong></button>
+            <button class="chapter" type="button" data-time="48"><span>00:48</span><strong>知识入库与检索</strong></button>
+            <button class="chapter" type="button" data-time="60"><span>01:00</span><strong>看板与主题</strong></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-panel" id="panel-mini" role="tabpanel" aria-labelledby="tab-mini">
+        <div class="demo-grid mini-grid">
+          <div class="phone-player">
+            <video id="miniVideo" controls playsinline preload="metadata" poster="videos/miniprogram-demo-poster.jpg" aria-label="微信小程序完整演示视频">
+              <source src="videos/miniprogram-demo.mp4" type="video/mp4">
+              浏览器不支持视频播放，请<a href="videos/miniprogram-demo.mp4">下载 MP4</a>。
+            </video>
+            <div class="mini-meta">
+              <span>开发者工具实录 · 1 分 05 秒</span>
+              <a href="videos/miniprogram-demo.mp4" download>下载 MP4</a>
+            </div>
+          </div>
+          <div class="mini-info">
+            <p class="kicker">WECHAT MINI PROGRAM</p>
+            <h3>问答、证据、确认、审批，全部在手机上完成</h3>
+            <ul class="check-list">
+              <li>制度问答、引用证据抽屉与工作流节点</li>
+              <li>低置信度拒答、主色闪烁光标与终端式轨迹</li>
+              <li>创建工单、橙色待确认卡片、人工确认后执行</li>
+              <li>工单筛选、详情、审批通过 / 驳回与状态推进</li>
+              <li>运行状态页：后端健康、知识文档与工具列表</li>
+            </ul>
+            <div class="chapter-grid mini-chapters" id="miniChapters" aria-label="小程序视频章节">
+              <button class="chapter is-active" type="button" data-time="0"><span>00:00</span><strong>首页与能力</strong></button>
+              <button class="chapter" type="button" data-time="6"><span>00:06</span><strong>制度问答与引用</strong></button>
+              <button class="chapter" type="button" data-time="12"><span>00:12</span><strong>证据夹与工作流</strong></button>
+              <button class="chapter" type="button" data-time="22"><span>00:22</span><strong>低置信度拒答</strong></button>
+              <button class="chapter" type="button" data-time="30"><span>00:30</span><strong>人工确认建单</strong></button>
+              <button class="chapter" type="button" data-time="38"><span>00:38</span><strong>审批与状态流转</strong></button>
+              <button class="chapter" type="button" data-time="50"><span>00:50</span><strong>新建工单与筛选</strong></button>
+              <button class="chapter" type="button" data-time="58"><span>00:58</span><strong>运行状态</strong></button>
+            </div>
+            <p class="note">视频源：<code>videos/miniprogram-demo.mp4</code> · 静帧预览：<a href="videos/miniprogram-demo-preview.gif">GIF</a>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="analysis" aria-labelledby="analysisTitle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">WALKTHROUGH / THREE VIDEOS</p>
+          <h2 id="analysisTitle">三段演示，分别看什么</h2>
+        </div>
+        <p>按时间点拆解模型调用、Web 与小程序演示：每一段都对应一项可验证的能力，而不是只展示界面。</p>
+      </div>
+      <div class="analysis-grid">
+        <article class="analysis-card">
+          <div class="analysis-head">
+            <h3>Web 端 · 完整流程</h3>
+            <span>01:13</span>
+          </div>
+          <ol class="analysis-list">
+            <li><span class="time">00:00</span><div><strong>主题与首页</strong><p>深色默认、可切浅色；四个视图与运行状态。</p></div></li>
+            <li><span class="time">00:06</span><div><strong>制度问答与引用</strong><p>年假问题；回答逐条 <code>[n]</code>，来源卡片展开文档、章节、原文与相关度。</p></div></li>
+            <li><span class="time">00:18</span><div><strong>低置信度拒答</strong><p>无依据时不编造；两轮扩展检索后明确拒答，反馈写入看板。</p></div></li>
+            <li><span class="time">00:24</span><div><strong>人工确认建单</strong><p>打印机报修；抽取标题 / 类别 / 优先级，生成待确认动作，确认后才执行。</p></div></li>
+            <li><span class="time">00:32</span><div><strong>审批与状态</strong><p>待审批 → 已通过 → 处理中 → 已解决 → 已关闭，事件记录留痕。</p></div></li>
+            <li><span class="time">00:40</span><div><strong>新建 / 驳回 / 筛选</strong><p>人工建单、审批驳回、搜索与「我的工单」。</p></div></li>
+            <li><span class="time">00:48</span><div><strong>知识入库与检索</strong><p>文本 / 文件入库、检索预览、重建索引；删除文档同步清理分块与向量。</p></div></li>
+            <li><span class="time">01:00</span><div><strong>看板与主题</strong><p>引用覆盖率、低置信度、意图分布、工单流转；双主题收尾。</p></div></li>
+          </ol>
+        </article>
+        <article class="analysis-card">
+          <div class="analysis-head">
+            <h3>微信小程序 · 完整流程</h3>
+            <span>01:05</span>
+          </div>
+          <ol class="analysis-list">
+            <li><span class="time">00:00</span><div><strong>首页与能力</strong><p>移动端深色首页、能力说明与新会话。</p></div></li>
+            <li><span class="time">00:06</span><div><strong>制度问答与引用</strong><p>年假回答逐条标注 <code>[n]</code>，引用 chips 可点开。</p></div></li>
+            <li><span class="time">00:12</span><div><strong>证据夹与工作流</strong><p>4 条引用、章节与相关度、6 步工作流节点、终端式处理轨迹。</p></div></li>
+            <li><span class="time">00:22</span><div><strong>低置信度与反馈</strong><p>无依据问题明确拒答，并记录「有帮助」反馈。</p></div></li>
+            <li><span class="time">00:30</span><div><strong>人工确认建单</strong><p>橙色待人工确认卡片；确认执行后进入待审批。</p></div></li>
+            <li><span class="time">00:38</span><div><strong>审批与状态流转</strong><p>审批通过、标记处理中、标记已解决，事件记录同步更新。</p></div></li>
+            <li><span class="time">00:50</span><div><strong>新建工单与筛选</strong><p>表单填写提交；待审批筛选与全部列表。</p></div></li>
+            <li><span class="time">00:58</span><div><strong>运行状态</strong><p>后端健康、10 篇 / 62 分块、Chroma、5 个工具与接口地址。</p></div></li>
+          </ol>
+        </article>
+        <article class="analysis-card analysis-card--wide">
+          <div class="analysis-head">
+            <h3>模型调用 · claude-sonnet-5</h3>
+            <span>00:52</span>
+          </div>
+          <ol class="analysis-list">
+            <li><span class="time">00:00</span><div><strong>远程模型连接</strong><p>左下角运行状态显示 anthropic · claude-sonnet-5，绿色状态点表示远程模式。</p></div></li>
+            <li><span class="time">00:07</span><div><strong>检索 + 模型生成</strong><p>年假问题先检索 4 条资料，再把上下文交给模型；等待期间显示处理状态。</p></div></li>
+            <li><span class="time">00:20</span><div><strong>模型回答</strong><p>结论、计算规则与 <code>[1][2]</code> 引用由模型组织，而不是抽取原文。</p></div></li>
+            <li><span class="time">00:24</span><div><strong>证据与轨迹</strong><p>证据夹保留引用原文、相关度、工作流节点与模型调用耗时。</p></div></li>
+            <li><span class="time">00:31</span><div><strong>多轮追问</strong><p>「那入职不满一年呢？」同一会话保留上下文，模型继续基于资料回答。</p></div></li>
+            <li><span class="time">00:47</span><div><strong>边界与收尾</strong><p>依据不足的部分明确说明并建议转人工；模型调用、引用校验与人工确认共用同一条链路。</p></div></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="featuresTitle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">WHAT THE DEMO SHOWS</p>
+          <h2 id="featuresTitle">视频里演示了什么</h2>
+        </div>
+        <p>从制度问答到工单闭环，一条链路覆盖检索、引用、校验、人工确认、工具执行与状态审计。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="tag">CITE / TRACE</span>
+          <h3>带出处的回答</h3>
+          <p>回答逐句标注 <code>[n]</code>，可展开查看文档、章节、原文片段与相关度；低置信度时不编造。</p>
+        </article>
+        <article class="feature">
+          <span class="tag">LANGGRAPH</span>
+          <h3>可验证的工作流</h3>
+          <p>意图识别、检索 / 抽取、回答、校验、重试与收尾全部落在状态机中，并保留处理轨迹。</p>
+        </article>
+        <article class="feature">
+          <span class="tag">HUMAN-IN-THE-LOOP</span>
+          <h3>写操作先暂停</h3>
+          <p>创建工单、审批工单生成待确认动作；人工确认后才调用工具，刷新或换端仍可继续。</p>
+        </article>
+        <article class="feature">
+          <span class="tag">FUNCTION CALLING</span>
+          <h3>五个业务工具</h3>
+          <p>知识检索、创建工单、查询工单、审批工单、更新状态，统一规格与返回结构。</p>
+        </article>
+        <article class="feature">
+          <span class="tag">RAG / HYBRID</span>
+          <h3>混合检索与多级回退</h3>
+          <p>向量 + 关键词 + 句级相关 + IDF 重排；Chroma、embedding、LLM 均支持失败回退。</p>
+        </article>
+        <article class="feature">
+          <span class="tag">AUDIT / METRIC</span>
+          <h3>工单闭环与看板</h3>
+          <p>待审批 → 已通过 / 已驳回 → 处理中 → 已解决 → 已关闭，并统计引用覆盖率与低置信度。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="flow-band" id="flow" aria-labelledby="flowTitle">
+      <div class="flow-copy">
+        <p class="kicker">RETRIEVE / VERIFY / CONFIRM</p>
+        <h2 id="flowTitle">每一步都可验证</h2>
+        <p>回答不是一段不可追踪的文本，而是一条带引用、校验、人工确认与工具结果的工作流。</p>
+      </div>
+      <ol class="flow-steps">
+        <li class="ok"><span>01</span><strong>意图识别</strong><p>制度问答、创建工单、查询 / 审批或闲聊。</p></li>
+        <li class="ok"><span>02</span><strong>检索与引用</strong><p>混合检索返回带编号的 citation 与置信度。</p></li>
+        <li class="wait"><span>03</span><strong>结果校验</strong><p>校验引用与依据；不足时扩大检索重试。</p></li>
+        <li class="wait"><span>04</span><strong>人工确认</strong><p>写操作暂停，人工确认后才执行。</p></li>
+        <li class="ok"><span>05</span><strong>工具与审计</strong><p>创建工单、审批、状态推进并写入事件。</p></li>
+      </ol>
+    </section>
+
+    <section class="section" id="screens" aria-labelledby="screensTitle">
+      <div class="section-head">
+        <div>
+          <p class="kicker">INTERFACE / EVIDENCE</p>
+          <h2 id="screensTitle">界面与证据夹</h2>
+        </div>
+        <p>深色优先的低饱和蓝灰界面；引用、工作流和终端轨迹是回答的一部分。点击图片查看原图。</p>
+      </div>
+      <div class="screen-grid">
+        <figure class="screen-card">
+          <a class="screen-link" href="screenshots/04-evidence-flow.jpg" target="_blank" rel="noopener" aria-label="查看证据夹原图">
+            <img src="screenshots/04-evidence-flow.jpg" alt="证据夹中的引用、工作流节点与终端轨迹">
+          </a>
+          <figcaption><strong>证据夹与工作流</strong><span>引用 / 节点 / 轨迹</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <a class="screen-link" href="screenshots/02-tickets-board.jpg" target="_blank" rel="noopener" aria-label="查看工单调度原图">
+            <img src="screenshots/02-tickets-board.jpg" alt="工单调度看板">
+          </a>
+          <figcaption><strong>工单调度</strong><span>待审批 / 处理中 / 已完成</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <a class="screen-link" href="screenshots/03-dashboard.jpg" target="_blank" rel="noopener" aria-label="查看服务看板原图">
+            <img src="screenshots/03-dashboard.jpg" alt="服务看板">
+          </a>
+          <figcaption><strong>服务看板</strong><span>引用覆盖率 / 意图 / 工单</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <a class="screen-link" href="screenshots/01-chat-overview.jpg" target="_blank" rel="noopener" aria-label="查看智能问答原图">
+            <img src="screenshots/01-chat-overview.jpg" alt="Web 端智能问答与来源卡片">
+          </a>
+          <figcaption><strong>智能问答</strong><span>引用 / 来源卡片 / 证据夹</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="ctaTitle">
+      <div>
+        <p class="kicker">RUN IT LOCALLY</p>
+        <h2 id="ctaTitle">想看具体实现？</h2>
+        <p>默认离线 Mock，无需 API Key；运行 <code>python run.py</code> 后打开 <code>localhost:8000</code>。架构、API 与验证边界都在项目文档。</p>
+      </div>
+      <div class="cta-actions">
+        <a class="button" href="https://github.com/JYM-1/xm2/blob/main/README.md">阅读项目文档</a>
+        <a class="quiet-link" href="#demos">返回演示</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>服务档案 · 独立开发 · FastAPI / LangGraph / Chroma / SQLite</span>
+    <span>本页可直接由 GitHub Pages 的 <code>/docs</code> 目录托管</span>
+  </footer>
+
+  <script>
+    (() => {
+      const tabs = [...document.querySelectorAll('.tab')];
+      const panels = [...document.querySelectorAll('.demo-panel')];
+      const webVideo = document.getElementById('webVideo');
+      const miniVideo = document.getElementById('miniVideo');
+      const modelVideo = document.getElementById('modelVideo');
+
+      const activateTab = (name) => {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.tab === name;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('is-active', panel.id === `panel-${name}`);
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+      });
+
+      const bindChapters = (buttonSelector, video) => {
+        const buttons = [...document.querySelectorAll(buttonSelector)];
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const time = Number(button.dataset.time || 0);
+            if (Number.isFinite(video.duration)) {
+              video.currentTime = Math.min(time, Math.max(0, video.duration - 0.2));
+              video.play().catch(() => {});
+            }
+            buttons.forEach((item) => item.classList.toggle('is-active', item === button));
+          });
+        });
+        video.addEventListener('timeupdate', () => {
+          let active = 0;
+          buttons.forEach((button, index) => {
+            if (video.currentTime >= Number(button.dataset.time || 0)) active = index;
+          });
+          buttons.forEach((button, index) => button.classList.toggle('is-active', index === active));
+        });
+      };
+
+      bindChapters('#webChapters .chapter', webVideo);
+      bindChapters('#miniChapters .chapter', miniVideo);
+      bindChapters('#modelChapters .chapter', modelVideo);
+    })();
+  </script>
+</body>
+</html>

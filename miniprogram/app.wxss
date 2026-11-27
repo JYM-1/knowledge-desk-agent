@@ -1,0 +1,88 @@
+page {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 28rpx;
+  line-height: 1.7;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border-radius: 6rpx;
+  font-size: 26rpx;
+  line-height: 1;
+  background: transparent;
+}
+
+button::after {
+  border: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  padding: 0 24rpx;
+  font-size: 25rpx;
+  font-weight: 500;
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: #165dff;
+}
+
+.btn-ghost {
+  color: #cbd5e1;
+  border: 1rpx solid #475569;
+  background: #1e293b;
+}
+
+.btn-signal {
+  color: #ffffff;
+  background: #165dff;
+}
+
+.eyebrow {
+  color: #165dff;
+  font-size: 19rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+}
+
+.card {
+  border: 1rpx solid #334155;
+  border-radius: 8rpx;
+  background: #1e293b;
+}
+
+.empty {
+  padding: 36rpx 20rpx;
+  color: #64748b;
+  font-size: 23rpx;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 2rpx 10rpx;
+  border: 2rpx solid currentColor;
+  border-radius: 2rpx;
+  font-size: 19rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1.5;
+  transform: rotate(-2deg);
+}
