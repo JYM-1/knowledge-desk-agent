@@ -13,7 +13,7 @@
 
 [![Web 端演示](docs/videos/web-demo-preview.gif)](docs/videos/web-demo.mp4)
 
-[播放完整演示]()  约 1 分 13 秒 · 画面内字幕· 
+[播放完整演示](https://jym-1.github.io/knowledge-desk-agent/)  约 1 分 13 秒 · 画面内字幕· 
 
 [源码 docs/index.html](docs/index.html)（含模型调用、Web 与小程序三段视频、章节跳转与逐段解析）。
 
@@ -32,7 +32,7 @@
 
 [![微信小程序演示](docs/videos/miniprogram-demo-preview.gif)](docs/videos/miniprogram-demo.mp4)
 
-[播放完整 演示]() · 约 1 分 05 秒 · 微信开发者工具实录（356×760 原始画面，成品 712×1520）
+[播放完整 演示](https://jym-1.github.io/knowledge-desk-agent/)· 约 1 分 05 秒 · 微信开发者工具实录（356×760 原始画面，成品 712×1520）
 
 | 时间 | 内容 |
 | --- | --- |
